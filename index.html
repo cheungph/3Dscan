@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>S2 STEAM 3D Campus Measurer · S.K.H. Bishop Baker Secondary School</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: rgba(15, 23, 42, 0.92);
+    --panel-solid: #0f172a;
+    --surface: rgba(30, 41, 59, 0.88);
+    --border: rgba(148, 163, 184, 0.24);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dark: #082f49;
+    --green: #34d399;
+    --green-dark: #064e3b;
+    --amber: #fbbf24;
+    --amber-dark: #451a03;
+    --red: #f87171;
+    --violet: #a78bfa;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+    --radius: 14px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Microsoft JhengHei", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #canvasWrap { position: fixed; inset: 0; z-index: 1; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* ===== TOP HUD ===== */
+  .hud-top {
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    z-index: 12;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .hud-top > * { pointer-events: auto; }
+
+  .pill-bar {
+    display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 6px 10px;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--shadow);
+  }
+  .brand-block { display: flex; flex-direction: column; padding-right: 4px; }
+  .title-text { font-size: 0.92rem; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; }
+  .sub-text { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+
+  .nav-chip {
+    text-decoration: none; font-size: 0.75rem; font-weight: 700;
+    color: var(--muted); background: rgba(30,41,59,0.7);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 5px 9px; transition: all 0.15s;
+  }
+  .nav-chip:hover { color: var(--text); border-color: var(--accent); }
+
+  /* Buttons — generous 40px+ touch targets for iPad */
+  .btn {
+    border: 1px solid var(--border); background: #1e293b; color: var(--text);
+    border-radius: 10px; padding: 8px 12px; min-height: 38px;
+    font-size: 0.84rem; font-weight: 700; font-family: var(--font);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    white-space: nowrap; transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn:hover { border-color: rgba(56, 189, 248, 0.6); }
+  .btn.active { background: var(--accent); color: var(--accent-dark); border-color: var(--accent); }
+  .btn.green { background: var(--green); color: var(--green-dark); border-color: var(--green); }
+  .btn.amber { background: rgba(251, 191, 36, 0.18); color: var(--amber); border-color: rgba(251, 191, 36, 0.55); }
+  .btn.amber.active { background: var(--amber); color: var(--amber-dark); border-color: var(--amber); }
+  .btn.violet { background: rgba(167, 139, 250, 0.18); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.55); }
+  .btn.violet.active { background: var(--violet); color: #1e1b4b; border-color: var(--violet); }
+  .btn.danger { background: rgba(248, 113, 113, 0.16); color: var(--red); border-color: rgba(248, 113, 113, 0.5); }
+  .btn.sm { min-height: 32px; padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+  /* Prominent Scale Segmented Toggle */
+  .scale-seg {
+    display: inline-flex; align-items: center;
+    background: #0b1220; border: 1px solid var(--border);
+    border-radius: 11px; padding: 3px; gap: 3px;
+  }
+  .scale-opt {
+    border: none; background: transparent; color: var(--muted);
+    font-family: var(--font); font-size: 0.8rem; font-weight: 800;
+    padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    white-space: nowrap; transition: all 0.15s ease;
+  }
+  .scale-opt.active { background: var(--green); color: var(--green-dark); box-shadow: 0 2px 8px rgba(52, 211, 153, 0.35); }
+  .scale-opt[data-scale="25"].active { background: var(--amber); color: var(--amber-dark); box-shadow: 0 2px 8px rgba(251, 191, 36, 0.35); }
+
+  /* ===== CAMERA PRESET DOCK (Left Side) ===== */
+  .cam-dock {
+    position: fixed;
+    left: max(10px, env(safe-area-inset-left));
+    top: 50%; transform: translateY(-50%);
+    z-index: 11;
+    display: flex; flex-direction: column; gap: 6px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 7px;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--shadow);
+  }
+  .cam-dock .dock-lbl {
+    font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); text-align: center; font-weight: 800; padding-bottom: 2px;
+  }
+  .cam-btn {
+    border: 1px solid var(--border); background: #1e293b; color: var(--text);
+    border-radius: 9px; padding: 8px 10px; min-width: 72px; min-height: 40px;
+    font-size: 0.78rem; font-weight: 700; font-family: var(--font);
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    transition: all 0.12s;
+  }
+  .cam-btn:active { transform: scale(0.95); }
+  .cam-btn:hover, .cam-btn.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.18); color: #e0f2fe; }
+  .cam-btn .ico { font-size: 1rem; line-height: 1; }
+
+  /* ===== BOTTOM HUD: MEASUREMENT + LOG ===== */
+  .hud-bottom {
+    position: fixed;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    z-index: 12;
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 10px; pointer-events: none;
+  }
+  .hud-bottom > * { pointer-events: auto; }
+
+  .measure-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 11px 14px;
+    width: 490px; max-width: 100%;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--shadow);
+  }
+  .m-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .m-status { font-size: 0.8rem; font-weight: 700; color: var(--accent); line-height: 1.3; }
+  .m-banner {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(52, 211, 153, 0.16));
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 10px; padding: 8px 12px; margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-family: var(--mono); font-size: 0.88rem; font-weight: 800;
+  }
+  .m-banner .real-part { color: var(--accent); }
+  .m-banner .arrow { color: var(--muted); }
+  .m-banner .model-part { color: var(--green); font-size: 1rem; }
+  .m-banner .layers-pill {
+    font-family: var(--font); font-size: 0.72rem; font-weight: 700;
+    background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border);
+    color: var(--muted); padding: 3px 8px; border-radius: 999px;
+  }
+
+  .m-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .m-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px 8px; text-align: center;
+  }
+  .m-box .lbl { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; font-weight: 800; letter-spacing: 0.04em; }
+  .m-box .val { font-family: var(--mono); font-size: 1.04rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+  .m-box .cm { font-family: var(--mono); font-size: 0.78rem; color: var(--green); font-weight: 800; }
+
+  /* Compact Measurement Log Card */
+  .log-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px 12px;
+    width: 340px; max-width: 100%;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--shadow);
+  }
+  .log-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 6px;
+  }
+  .log-title { font-size: 0.78rem; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .log-list { display: flex; flex-direction: column; gap: 4px; max-height: 150px; overflow-y: auto; }
+  .log-empty { font-size: 0.76rem; color: var(--muted); padding: 8px 4px; text-align: center; }
+  .log-item {
+    display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 8px; font-size: 0.76rem;
+  }
+  .log-num {
+    width: 20px; height: 20px; border-radius: 6px; background: rgba(56,189,248,0.2);
+    color: var(--accent); font-weight: 800; font-size: 0.7rem;
+    display: flex; align-items: center; justify-content: center; font-family: var(--mono);
+  }
+  .log-vals { font-family: var(--mono); font-weight: 700; color: var(--text); }
+  .log-vals .m-cm { color: var(--green); }
+  .log-sub { font-size: 0.66rem; color: var(--muted); font-family: var(--font); font-weight: 600; }
+
+  /* ===== SLIDE-OVER PHOTO GALLERY ===== */
+  .photo-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 25;
+    width: 390px; max-width: 92vw;
+    background: var(--panel-solid); border-left: 1px solid var(--border);
+    box-shadow: -12px 0 36px rgba(0, 0, 0, 0.55);
+    display: flex; flex-direction: column;
+    transform: translateX(105%); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .photo-drawer.open { transform: translateX(0); }
+  .drawer-head {
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .drawer-head h3 { font-size: 0.98rem; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+  .drawer-body {
+    flex: 1; overflow-y: auto; padding: 12px 14px 20px;
+    -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  }
+  .photo-hint {
+    font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; line-height: 1.4;
+    background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 9px; padding: 8px 10px;
+  }
+  .photo-grid { display: flex; flex-direction: column; gap: 12px; }
+  .photo-card {
+    background: #1e293b; border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; cursor: pointer; transition: border-color 0.15s;
+  }
+  .photo-card:hover { border-color: var(--accent); }
+  .photo-card img { width: 100%; height: 185px; object-fit: cover; display: block; background: #0f172a; }
+  .photo-cap { padding: 8px 10px; }
+  .photo-cap strong { display: block; font-size: 0.83rem; color: var(--text); margin-bottom: 2px; }
+  .photo-cap span { font-size: 0.74rem; color: var(--muted); line-height: 1.35; display: block; }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(2, 6, 23, 0.94);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 95vw; max-height: 78vh; object-fit: contain;
+    border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--shadow);
+  }
+  .lightbox-bar {
+    margin-top: 12px; max-width: 720px; width: 100%;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+  }
+  .lightbox-cap strong { display: block; font-size: 0.92rem; }
+  .lightbox-cap span { font-size: 0.8rem; color: var(--muted); }
+
+  /* ===== TEACHER CALIBRATION DRAWER ===== */
+  .calib-drawer {
+    position: fixed; top: 68px; right: 12px; z-index: 22;
+    width: 330px; max-width: calc(100vw - 24px); max-height: calc(100vh - 90px);
+    overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    background: var(--panel-solid); border: 1px solid rgba(251, 191, 36, 0.55);
+    border-radius: var(--radius); padding: 14px; display: none; box-shadow: var(--shadow);
+  }
+  .calib-drawer.open { display: block; }
+  .calib-drawer h3 {
+    font-size: 0.94rem; color: var(--amber); margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .step-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; margin-bottom: 10px; font-size: 0.8rem;
+  }
+  .step-box strong { display: block; color: var(--text); margin-bottom: 4px; font-size: 0.84rem; }
+  .step-box p { color: var(--muted); margin-bottom: 8px; line-height: 1.38; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  input[type="number"] {
+    background: #0b1220; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 9px; font-size: 0.9rem; width: 96px;
+    font-family: var(--mono); font-weight: 700;
+  }
+
+  /* ===== LOADING OVERLAY & TOAST ===== */
+  .overlay {
+    position: fixed; inset: 0; z-index: 18;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(11, 18, 32, 0.88); padding: 20px;
+    backdrop-filter: blur(6px);
+  }
+  .overlay.hidden { display: none; }
+  .drop-card {
+    background: #111827; border: 1px solid var(--border); border-radius: 18px;
+    padding: 26px 24px; max-width: 440px; width: 100%; text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .drop-card h2 { font-size: 1.12rem; margin-bottom: 8px; }
+  .drop-card p { font-size: 0.86rem; color: var(--muted); margin-bottom: 16px; line-height: 1.45; }
+  .prog-track {
+    width: 100%; height: 8px; background: #1e293b; border-radius: 999px;
+    overflow: hidden; margin-bottom: 14px;
+  }
+  .prog-bar { height: 100%; width: 12%; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.2s; }
+
+  .toast {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 35;
+    background: var(--green); color: var(--green-dark); font-weight: 800; font-size: 0.84rem;
+    padding: 8px 16px; border-radius: 999px; display: none; box-shadow: var(--shadow);
+    white-space: nowrap;
+  }
+
+  /* 3D HTML Pin Badges */
+  .pin-label {
+    position: fixed; z-index: 8; pointer-events: none;
+    transform: translate(-50%, -135%);
+    background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+    border: 1.5px solid var(--accent); border-radius: 999px;
+    padding: 3px 9px; font-family: var(--mono); font-size: 0.74rem; font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45); display: none; white-space: nowrap;
+  }
+  .pin-label.mid { border-color: var(--green); color: var(--green); transform: translate(-50%, -50%); }
+
+  @media (max-width: 900px) {
+    .cam-dock { top: auto; bottom: 205px; transform: none; flex-direction: row; left: 10px; right: auto; }
+    .cam-dock .dock-lbl { display: none; }
+    .cam-btn { min-width: 56px; padding: 6px 8px; min-height: 36px; font-size: 0.72rem; }
+    .measure-card { width: 100%; }
+    .log-card { width: 100%; }
+  }
+  @media (max-width: 640px) {
+    .brand-block .sub-text { display: none; }
+    .nav-chip { display: none; }
+    .cam-dock { bottom: 240px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="canvasWrap"></div>
+<div id="toast" class="toast"></div>
+<div id="pinLabelA" class="pin-label">A</div>
+<div id="pinLabelB" class="pin-label">B</div>
+<div id="pinLabelMid" class="pin-label mid"></div>
+
+<!-- TOP HUD -->
+<div class="hud-top">
+  <div class="pill-bar">
+    <div class="brand-block">
+      <div class="title-text">🏫 S2 STEAM 3D Measurer</div>
+      <div class="sub-text" id="modelInfo">Loading calibrated entrance scan…</div>
+    </div>
+    <a class="nav-chip" href="./lesson_slides.html" title="Teacher Projection Deck">📽 Slides</a>
+    <a class="nav-chip" href="./worksheet_s2_steam.html" title="Printable A4 Group Worksheet">📝 Worksheet</a>
+  </div>
+
+  <div class="pill-bar">
+    <button class="btn active" id="btnOrbit" onclick="setMode('orbit')">🔄 Orbit</button>
+    <button class="btn" id="btnMeasure" onclick="setMode('measure')">📏 Measure</button>
+
+    <div class="scale-seg" role="group" aria-label="Foam-Board Model Scale">
+      <button class="scale-opt active" data-scale="50" id="btnScale50" onclick="setScaleDenom(50)">1:50 Entrance</button>
+      <button class="scale-opt" data-scale="25" id="btnScale25" onclick="setScaleDenom(25)">1:25 Classroom</button>
+    </div>
+
+    <button class="btn violet" id="btnPhotos" onclick="togglePhotoDrawer()">📷 Photos (7)</button>
+    <button class="btn amber" id="btnCalib" onclick="toggleCalibDrawer()">⚙ Calibrate</button>
+  </div>
+</div>
+
+<!-- LEFT CAMERA PRESETS DOCK -->
+<div class="cam-dock" aria-label="Camera Presets">
+  <div class="dock-lbl">Views</div>
+  <button class="cam-btn active" id="camFront" onclick="setCameraPreset('front')"><span class="ico">🏛️</span>Front</button>
+  <button class="cam-btn" id="camSide" onclick="setCameraPreset('side')"><span class="ico">📐</span>Side</button>
+  <button class="cam-btn" id="camTop" onclick="setCameraPreset('top')"><span class="ico">🛰️</span>Bird's-Eye</button>
+  <button class="cam-btn" id="camReset" onclick="setCameraPreset('reset')"><span class="ico">🎯</span>Reset</button>
+</div>
+
+<!-- BOTTOM HUD: MEASUREMENT READOUT + LOG -->
+<div class="hud-bottom">
+  <div class="measure-card">
+    <div class="m-header">
+      <span class="m-status" id="measureStatus">Tap "Measure", then tap two points on the 3D entrance.</span>
+      <button class="btn danger sm" id="btnClearPins" onclick="clearMeasure()">✕ Clear Pins</button>
+    </div>
+
+    <div class="m-banner" id="conversionBanner">
+      <span><span class="real-part" id="bannerReal">Real: -- m</span> <span class="arrow">→</span> <span class="model-part" id="bannerModel">Model (1:50): -- cm</span></span>
+      <span class="layers-pill" id="bannerLayers">5 mm foam: -- layers</span>
+    </div>
+
+    <div class="m-grid">
+      <div class="m-box">
+        <div class="lbl">Direct 3D</div>
+        <div class="val" id="out3d">-- m</div>
+        <div class="cm" id="out3dCm">-- cm</div>
+      </div>
+      <div class="m-box">
+        <div class="lbl">Horizontal</div>
+        <div class="val" id="outHoriz">-- m</div>
+        <div class="cm" id="outHorizCm">-- cm</div>
+      </div>
+      <div class="m-box">
+        <div class="lbl">Vertical</div>
+        <div class="val" id="outVert">-- m</div>
+        <div class="cm" id="outVertCm">-- cm</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPACT MEASUREMENT LOG (LAST 5) -->
+  <div class="log-card">
+    <div class="log-head">
+      <span class="log-title">📋 Measurement Log <span style="color:var(--muted); font-weight:600;">(Last 5)</span></span>
+      <div class="row">
+        <button class="btn sm" onclick="copyLogText()" title="Copy log to clipboard">Copy</button>
+        <button class="btn danger sm" onclick="clearLog()">Clear</button>
+      </div>
+    </div>
+    <div class="log-list" id="logList">
+      <div class="log-empty">No readings yet — measure two points to log here for your worksheet.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE-OVER REFERENCE PHOTO GALLERY -->
+<aside class="photo-drawer" id="photoDrawer" aria-label="School Entrance Reference Photos">
+  <div class="drawer-head">
+    <h3>📷 S.K.H. Bishop Baker Entrance</h3>
+    <button class="btn sm" onclick="togglePhotoDrawer()">✕ Close</button>
+  </div>
+  <div class="drawer-body">
+    <div class="photo-hint">
+      <strong>Detail Reference:</strong> Tap any photo to zoom full-screen. Inspect the canopy lettering (<code>S. K. H. BISHOP BAKER SECONDARY SCHOOL</code>), 7 tiled steps, pillars, <em>Dat Deus Incrementum</em> mural, and green/blue balconies.
+    </div>
+    <div class="photo-grid" id="photoGrid"></div>
+  </div>
+</aside>
+
+<!-- PHOTO LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <img id="lbImg" src="" alt="School entrance detail">
+  <div class="lightbox-bar" onclick="event.stopPropagation()">
+    <div class="lightbox-cap">
+      <strong id="lbTitle"></strong>
+      <span id="lbDesc"></span>
+    </div>
+    <button class="btn sm" onclick="closeLightbox()">✕ Close</button>
+  </div>
+</div>
+
+<!-- COLLAPSIBLE TEACHER SCALE CALIBRATION DRAWER -->
+<div class="calib-drawer" id="calibDrawer">
+  <h3>
+    ⚙ Teacher Scale Calibration
+    <button class="btn sm" onclick="toggleCalibDrawer()">✕</button>
+  </h3>
+
+  <div class="step-box">
+    <strong>1. Scale Calibration Multiplier (Saved Locally)</strong>
+    <p><code>assets/model_web.glb</code> is pre-calibrated to <strong>1 unit = 1.00 m</strong> (using your <code>3Dscanmeasurer</code> calibration). Tweak this multiplier if a real-world check needs a quick adjustment.</p>
+    <div class="row">
+      <label for="scaleMultInput" style="color:var(--muted); font-weight:700;">Multiplier:</label>
+      <input type="number" id="scaleMultInput" value="1.000" step="0.01" min="0.01" max="100">
+      <button class="btn green sm" onclick="saveScaleMultiplier()">Save</button>
+      <button class="btn sm" onclick="resetScaleMultiplier()">Reset 1.0</button>
+    </div>
+    <div id="calibStatusText" style="margin-top:6px; font-size:0.74rem; color:var(--green);">Active multiplier: 1.000× (1 m = 2.0 cm at 1:50 · 4.0 cm at 1:25)</div>
+  </div>
+
+  <div class="step-box">
+    <strong>2. Quick 2-Point Known-Length Tweak</strong>
+    <p>Measure a known real edge (e.g. door width <code>0.90 m</code> or 7 steps rise <code>1.05 m</code>), then enter its true length below to auto-compute the multiplier.</p>
+    <div class="row">
+      <label for="knownRealInput" style="color:var(--muted); font-weight:700;">True (m):</label>
+      <input type="number" id="knownRealInput" value="1.05" step="0.05" min="0.05">
+      <button class="btn amber sm" onclick="calibrateFromLastMeasure()">Match Last Pin</button>
+    </div>
+  </div>
+
+  <div class="step-box">
+    <strong>3. Display &amp; Alternate Model</strong>
+    <p>Switch lighting mode or load another local <code>.glb</code> file on this device.</p>
+    <div class="row">
+      <button class="btn sm" id="btnToggleGrid" onclick="toggleGrid()"># Grid: ON</button>
+      <button class="btn sm" id="btnBrightMode" onclick="toggleBrightness()">☀ Bright: ON</button>
+      <button class="btn sm" onclick="document.getElementById('fileInput').click()">📂 Load .glb</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div class="overlay" id="loadOverlay">
+  <div class="drop-card">
+    <h2 id="loadTitle">🏫 Loading S2 STEAM 3D Entrance…</h2>
+    <div class="prog-track"><div class="prog-bar" id="progBar"></div></div>
+    <p id="loadDesc">
+      Fetching pre-leveled web scan (<code>./assets/model_web.glb</code>).<br>
+      Calibrated 1:1 meters · Optimized for iPad Safari.
+    </p>
+    <button class="btn active" id="btnManualLoad" style="display:none;" onclick="document.getElementById('fileInput').click()">
+      📂 Choose Local .glb File
+    </button>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept=".glb,.gltf" style="display:none;" onchange="handleFileSelect(event)">
+
+<!-- Classic UMD Three.js r147 — zero importmap, fast & reliable on iPadOS 14–18 Safari -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+
+<script>
+// =========================================================================
+// S2 STEAM 3D CAMPUS MEASURER — GitHub Pages Static App (Relative Paths)
+// Built on https://cheungph.github.io/3Dscanmeasurer/
+// =========================================================================
+const DEFAULT_MODELS = ['./assets/model_web.glb', './entrance.glb'];
+const STORAGE_MULT_KEY = 's2_steam_scale_multiplier_v1';
+const STORAGE_SCALE_KEY = 's2_steam_scale_denom_v1';
+
+const REFERENCE_PHOTOS = [
+  {
+    src: './assets/photos/entrance-front.jpg',
+    title: 'Main Entrance — Front Elevation',
+    desc: 'Canopy sign (S. K. H. BISHOP BAKER SECONDARY SCHOOL), 7 tiled steps, glass doors, mural, plaque, and green balconies.'
+  },
+  {
+    src: './assets/photos/entrance-right-pillar.jpg',
+    title: 'Right Pillar & Side Staircase',
+    desc: 'Shows right-end canopy lettering ("...SECONDARY SCHOOL"), white structural pillar, foundation plaque, and blue external stairs.'
+  },
+  {
+    src: './assets/photos/entrance-steps-mural.jpg',
+    title: '7 Steps, Mural & Lobby Doors',
+    desc: 'Clear reference for counting the 7 entrance steps (~1.05 m total rise), recessed glass lobby doors, and "DAT DEUS INCREMENTUM" mural.'
+  },
+  {
+    src: './assets/photos/entrance-canopy-balconies.jpg',
+    title: '3D Canopy Lettering & Upper Balconies',
+    desc: 'Upward angle showing raised black 3D letters on the white fascia beam, cantilevered green balconies, and Chinese facade lettering.'
+  },
+  {
+    src: './assets/photos/entrance-chinese-sign.jpg',
+    title: 'Chinese School Sign & Windows',
+    desc: 'Vertical facade characters (聖公會白約翰會督中學) alongside classroom window grid and stepped green balcony ledges.'
+  },
+  {
+    src: './assets/photos/entrance-balconies-detail.jpg',
+    title: 'Balcony Geometry Close-Up',
+    desc: 'Close view of the angled trapezoidal green balcony parapets above the entrance canopy.'
+  },
+  {
+    src: './assets/photos/entrance-blue-staircase.jpg',
+    title: 'Adjacent Blue & Ochre Stair Tower',
+    desc: 'Right-hand external staircase next to the main entrance block — great landmark for orientation.'
+  }
+];
+
+let scene, camera, renderer, controls, groundGrid;
+let ambientLight, hemiLight, dirLight1, dirLight2;
+let modelGroup = null;
+let pickableMeshes = [];
+let focusCenter = new THREE.Vector3(0, 3.2, 0);
+let focusRadius = 9.5;
+
+let appMode = 'orbit'; // 'orbit' | 'measure'
+let studentScaleDenom = parseInt(localStorage.getItem(STORAGE_SCALE_KEY) || '50', 10);
+if (studentScaleDenom !== 50 && studentScaleDenom !== 25) studentScaleDenom = 50;
+
+let scaleMultiplier = parseFloat(localStorage.getItem(STORAGE_MULT_KEY) || '1.0');
+if (!isFinite(scaleMultiplier) || scaleMultiplier <= 0) scaleMultiplier = 1.0;
+
+let brightMode = true;
+let gridVisible = true;
+
+// Measurement state
+let measurePts = [];
+let measureMarkers = [];
+let measureLine = null;
+let measurementLog = []; // Max 5 items: { id, d3, dh, dv }
+let logCounter = 0;
+
+// Smooth camera tween
+let camTween = null;
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let pointerDown = { x: 0, y: 0, time: 0, pointers: 0 };
+
+function init() {
+  buildPhotoGallery();
+  syncScaleUI();
+  syncCalibUI();
+  initThree();
+  loadDefaultModel(0);
+}
+
+function initThree() {
+  const wrap = document.getElementById('canvasWrap');
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b1220);
+
+  camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.05, 500);
+  camera.position.set(0, 4.5, 16);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default', preserveDrawingBuffer: true });
+  // Cap DPR at 1.5 for smooth performance on older iPads (iPad 6th–9th Gen)
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.NoToneMapping;
+  wrap.appendChild(renderer.domElement);
+
+  // Clean bright photogrammetry lighting
+  ambientLight = new THREE.AmbientLight(0xffffff, 1.15);
+  scene.add(ambientLight);
+  hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.55);
+  scene.add(hemiLight);
+  dirLight1 = new THREE.DirectionalLight(0xffffff, 0.45);
+  dirLight1.position.set(12, 22, 18);
+  scene.add(dirLight1);
+  dirLight2 = new THREE.DirectionalLight(0xffffff, 0.25);
+  dirLight2.position.set(-14, 10, -14);
+  scene.add(dirLight2);
+
+  // 1-meter reference ground grid (30 m × 30 m)
+  groundGrid = new THREE.GridHelper(30, 30, 0x38bdf8, 0x1e293b);
+  groundGrid.position.y = -0.02;
+  scene.add(groundGrid);
+
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.09;
+  controls.rotateSpeed = 0.78;
+  controls.zoomSpeed = 0.95;
+  controls.panSpeed = 0.85;
+  controls.minDistance = 0.8;
+  controls.maxDistance = 80;
+  controls.maxPolarAngle = Math.PI * 0.52;
+  controls.touches = {
+    ONE: THREE.TOUCH.ROTATE,
+    TWO: THREE.TOUCH.DOLLY_PAN
+  };
+
+  // Cancel camera preset tween as soon as the user touches/drags
+  controls.addEventListener('start', () => { camTween = null; });
+
+  // Clean tap vs drag detection for iPad & desktop
+  const dom = renderer.domElement;
+  dom.addEventListener('pointerdown', (e) => {
+    pointerDown = { x: e.clientX, y: e.clientY, time: performance.now() };
+  });
+  dom.addEventListener('pointerup', (e) => {
+    const dist = Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y);
+    const dt = performance.now() - pointerDown.time;
+    if (dist < 10 && dt < 450 && appMode === 'measure') {
+      handleMeasureTap(e.clientX, e.clientY);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  animate();
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (camTween) {
+    const t = Math.min(1, (performance.now() - camTween.start) / camTween.duration);
+    const ease = 1 - Math.pow(1 - t, 3);
+    camera.position.lerpVectors(camTween.fromPos, camTween.toPos, ease);
+    controls.target.lerpVectors(camTween.fromTarget, camTween.toTarget, ease);
+    if (t >= 1) camTween = null;
+  }
+  controls.update();
+  updatePinLabels();
+  renderer.render(scene, camera);
+}
+
+// ===== MODEL LOADING =====
+function loadDefaultModel(index) {
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+    showManualPrompt('Open via GitHub Pages or local HTTP server, or load a .glb file directly.');
+    return;
+  }
+  if (index >= DEFAULT_MODELS.length) {
+    showManualPrompt('Could not find ./assets/model_web.glb. Choose a local .glb file to continue.');
+    return;
+  }
+  const url = DEFAULT_MODELS[index];
+  const loader = new THREE.GLTFLoader();
+  loader.load(
+    url,
+    (gltf) => onModelLoaded(gltf, url.split('/').pop(), true),
+    (xhr) => {
+      if (xhr.total) {
+        const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
+        document.getElementById('progBar').style.width = Math.max(12, pct) + '%';
+        document.getElementById('modelInfo').textContent = `Loading 3D entrance… ${pct}%`;
+      }
+    },
+    () => loadDefaultModel(index + 1)
+  );
+}
+
+function showManualPrompt(msg) {
+  document.getElementById('loadTitle').textContent = '📂 Load a 3D Campus .glb File';
+  document.getElementById('loadDesc').textContent = msg;
+  document.getElementById('progBar').style.width = '0%';
+  document.getElementById('btnManualLoad').style.display = 'inline-flex';
+  document.getElementById('modelInfo').textContent = 'Ready — load a .glb file';
+}
+
+function handleFileSelect(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  document.getElementById('loadOverlay').classList.remove('hidden');
+  document.getElementById('loadTitle').textContent = 'Loading ' + file.name + '…';
+  document.getElementById('progBar').style.width = '40%';
+  const url = URL.createObjectURL(file);
+  const loader = new THREE.GLTFLoader();
+  loader.load(
+    url,
+    (gltf) => {
+      onModelLoaded(gltf, file.name, false);
+      URL.revokeObjectURL(url);
+    },
+    undefined,
+    (err) => {
+      URL.revokeObjectURL(url);
+      showManualPrompt('Could not load .glb: ' + err.message);
+    }
+  );
+}
+
+function onModelLoaded(gltf, label, isPreCalibrated) {
+  if (modelGroup) scene.remove(modelGroup);
+  clearMeasure();
+
+  const root = gltf.scene;
+  pickableMeshes = [];
+  let triCount = 0;
+
+  root.traverse((obj) => {
+    if (obj.isMesh) {
+      if (obj.material) {
+        obj.material.side = THREE.DoubleSide;
+        if (obj.geometry && obj.geometry.attributes.color) {
+          obj.material.vertexColors = true;
+        }
+        obj.material.roughness = 0.92;
+        obj.material.metalness = 0.0;
+        obj.material.needsUpdate = true;
+      }
+      pickableMeshes.push(obj);
+      const geom = obj.geometry;
+      if (geom.index) triCount += geom.index.count / 3;
+      else if (geom.attributes.position) triCount += geom.attributes.position.count / 3;
+    }
+  });
+
+  modelGroup = new THREE.Group();
+  if (!isPreCalibrated) {
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root);
+    const center = box.getCenter(new THREE.Vector3());
+    root.position.sub(center);
+    root.position.y += (box.max.y - box.min.y) / 2;
+  }
+  modelGroup.add(root);
+  scene.add(modelGroup);
+
+  // Frame the core entrance area (0..9 m height) neatly for Front / Side / Bird's-Eye
+  modelGroup.updateMatrixWorld(true);
+  const fullBox = new THREE.Box3().setFromObject(modelGroup);
+  const size = fullBox.getSize(new THREE.Vector3());
+  if (isPreCalibrated) {
+    focusCenter.set(-0.5, 2.6, -1.2);
+    focusRadius = 10.5;
+  } else {
+    fullBox.getCenter(focusCenter);
+    focusRadius = Math.max(size.x, size.y, size.z, 4) * 0.75;
+  }
+
+  document.getElementById('loadOverlay').classList.add('hidden');
+  document.getElementById('modelInfo').textContent =
+    `${label} · ${Math.round(triCount / 1000)}k tris · 1 u = ${scaleMultiplier.toFixed(2)} m`;
+  setCameraPreset('front', true);
+  showToast('✓ 3D Entrance Ready — Tap Measure to start!');
+}
+
+// ===== CAMERA PRESETS =====
+function setCameraPreset(preset, instant = false) {
+  ['camFront', 'camSide', 'camTop', 'camReset'].forEach(id => {
+    document.getElementById(id).classList.remove('active');
+  });
+  const btnMap = { front: 'camFront', side: 'camSide', top: 'camTop', reset: 'camReset' };
+  if (btnMap[preset]) document.getElementById(btnMap[preset]).classList.add('active');
+
+  const c = focusCenter.clone();
+  const r = focusRadius;
+  let toPos = new THREE.Vector3();
+  let toTarget = c.clone();
+
+  if (preset === 'front') {
+    toPos.set(c.x, c.y + 1.55, c.z + 10.2);
+  } else if (preset === 'side') {
+    toPos.set(c.x + r * 1.25, c.y + 1.4, c.z + 1.5);
+  } else if (preset === 'top') {
+    toPos.set(c.x, c.y + r * 1.75, c.z + 0.01);
+    toTarget.set(c.x, 0.5, c.z);
+  } else {
+    // Reset: 3/4 architectural hero view
+    toPos.set(c.x + 5.8, c.y + 3.8, c.z + 10.5);
+  }
+
+  if (instant) {
+    camera.position.copy(toPos);
+    controls.target.copy(toTarget);
+    controls.update();
+    camTween = null;
+  } else {
+    camTween = {
+      start: performance.now(),
+      duration: 460,
+      fromPos: camera.position.clone(),
+      toPos,
+      fromTarget: controls.target.clone(),
+      toTarget
+    };
+  }
+}
+
+// ===== MODE & SCALE TOGGLE =====
+function setMode(m) {
+  appMode = m;
+  document.getElementById('btnOrbit').classList.toggle('active', m === 'orbit');
+  document.getElementById('btnMeasure').classList.toggle('active', m === 'measure');
+  renderer.domElement.style.cursor = m === 'measure' ? 'crosshair' : 'grab';
+
+  const st = document.getElementById('measureStatus');
+  if (m === 'orbit') {
+    st.textContent = 'Orbit Mode: 1 finger rotate · 2 fingers pinch-zoom & pan.';
+  } else {
+    st.textContent = measurePts.length === 1
+      ? 'Point A pinned! Now tap Point B on the 3D entrance.'
+      : 'Measure Mode: Tap Point A, then Point B on any wall, step, or pillar.';
+  }
+}
+
+function setScaleDenom(denom) {
+  studentScaleDenom = denom;
+  localStorage.setItem(STORAGE_SCALE_KEY, String(denom));
+  syncScaleUI();
+  updateMeasureReadout();
+  renderLog();
+  showToast(`Scale set to 1:${denom} (${denom === 50 ? '1 m = 2.0 cm' : '1 m = 4.0 cm'})`);
+}
+
+function syncScaleUI() {
+  document.getElementById('btnScale50').classList.toggle('active', studentScaleDenom === 50);
+  document.getElementById('btnScale25').classList.toggle('active', studentScaleDenom === 25);
+  if (measurePts.length < 2) {
+    document.getElementById('bannerModel').textContent = `Model (1:${studentScaleDenom}): -- cm`;
+  }
+}
+
+// ===== TAP-TO-MEASURE =====
+function handleMeasureTap(clientX, clientY) {
+  if (!pickableMeshes.length) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(pickableMeshes, false);
+  if (!hits.length) {
+    showToast('Tap directly on the 3D building surface');
+    return;
+  }
+
+  const pt = hits[0].point.clone();
+  if (measurePts.length >= 2) clearMeasure(true);
+
+  measurePts.push(pt);
+  const pinColor = measurePts.length === 1 ? 0x38bdf8 : 0x34d399;
+  addPinMarker(pt, pinColor);
+
+  if (measurePts.length === 1) {
+    document.getElementById('measureStatus').textContent = 'Pin A placed! Now tap Point B to measure.';
+  } else {
+    drawMeasureLine(measurePts[0], measurePts[1]);
+    const reading = computeReading(measurePts[0], measurePts[1]);
+    updateMeasureReadout();
+    pushLog(reading);
+    document.getElementById('measureStatus').textContent = 'Measured & logged! Tap anywhere to start a new pair.';
+  }
+}
+
+function addPinMarker(pt, hexColor) {
+  const radius = Math.max(0.06, Math.min(0.18, camera.position.distanceTo(pt) * 0.011));
+  const group = new THREE.Group();
+  const sphere = new THREE.Mesh(
+    new THREE.SphereGeometry(radius, 16, 16),
+    new THREE.MeshBasicMaterial({ color: hexColor, depthTest: false })
+  );
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(radius * 1.25, radius * 1.65, 24),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, depthTest: false })
+  );
+  group.add(sphere);
+  group.add(ring);
+  group.position.copy(pt);
+  group.renderOrder = 999;
+  scene.add(group);
+  measureMarkers.push(group);
+}
+
+function drawMeasureLine(a, b) {
+  if (measureLine) scene.remove(measureLine);
+  const geom = new THREE.BufferGeometry().setFromPoints([a, b]);
+  const mat = new THREE.LineBasicMaterial({ color: 0x38bdf8, depthTest: false });
+  measureLine = new THREE.Line(geom, mat);
+  measureLine.renderOrder = 998;
+  scene.add(measureLine);
+}
+
+function computeReading(a, b) {
+  return {
+    d3: a.distanceTo(b) * scaleMultiplier,
+    dh: Math.hypot(b.x - a.x, b.z - a.z) * scaleMultiplier,
+    dv: Math.abs(b.y - a.y) * scaleMultiplier
+  };
+}
+
+function realMToModelCm(meters) {
+  return (meters * 100) / studentScaleDenom;
+}
+
+function formatReal(meters) {
+  return meters < 1.0 ? `${(meters * 100).toFixed(0)} cm` : `${meters.toFixed(2)} m`;
+}
+
+function updateMeasureReadout() {
+  if (measurePts.length < 2) return;
+  const r = computeReading(measurePts[0], measurePts[1]);
+  const cm3 = realMToModelCm(r.d3);
+  const cmH = realMToModelCm(r.dh);
+  const cmV = realMToModelCm(r.dv);
+  const layers = (cm3 / 0.5).toFixed(1);
+
+  document.getElementById('bannerReal').textContent = `Real: ${r.d3.toFixed(2)} m`;
+  document.getElementById('bannerModel').textContent = `Model (1:${studentScaleDenom}): ${cm3.toFixed(1)} cm`;
+  document.getElementById('bannerLayers').textContent = `5 mm foam: ${layers} layers`;
+
+  document.getElementById('out3d').textContent = formatReal(r.d3);
+  document.getElementById('out3dCm').textContent = `${cm3.toFixed(1)} cm`;
+  document.getElementById('outHoriz').textContent = formatReal(r.dh);
+  document.getElementById('outHorizCm').textContent = `${cmH.toFixed(1)} cm`;
+  document.getElementById('outVert').textContent = formatReal(r.dv);
+  document.getElementById('outVertCm').textContent = `${cmV.toFixed(1)} cm`;
+}
+
+function clearMeasure(silent = false) {
+  measurePts = [];
+  measureMarkers.forEach(m => scene.remove(m));
+  measureMarkers = [];
+  if (measureLine) { scene.remove(measureLine); measureLine = null; }
+  document.getElementById('pinLabelA').style.display = 'none';
+  document.getElementById('pinLabelB').style.display = 'none';
+  document.getElementById('pinLabelMid').style.display = 'none';
+
+  document.getElementById('bannerReal').textContent = 'Real: -- m';
+  document.getElementById('bannerModel').textContent = `Model (1:${studentScaleDenom}): -- cm`;
+  document.getElementById('bannerLayers').textContent = '5 mm foam: -- layers';
+  ['out3d', 'outHoriz', 'outVert'].forEach(id => document.getElementById(id).textContent = '-- m');
+  ['out3dCm', 'outHorizCm', 'outVertCm'].forEach(id => document.getElementById(id).textContent = '-- cm');
+  if (!silent && appMode === 'measure') {
+    document.getElementById('measureStatus').textContent = 'Pins cleared — tap Point A, then Point B.';
+  }
+}
+
+function projectToScreen(vec3) {
+  const v = vec3.clone().project(camera);
+  if (v.z > 1) return null;
+  return {
+    x: (v.x * 0.5 + 0.5) * window.innerWidth,
+    y: (-v.y * 0.5 + 0.5) * window.innerHeight
+  };
+}
+
+function updatePinLabels() {
+  const lblA = document.getElementById('pinLabelA');
+  const lblB = document.getElementById('pinLabelB');
+  const lblMid = document.getElementById('pinLabelMid');
+
+  if (measurePts.length >= 1) {
+    const pA = projectToScreen(measurePts[0]);
+    if (pA) { lblA.style.display = 'block'; lblA.style.left = pA.x + 'px'; lblA.style.top = pA.y + 'px'; }
+    else lblA.style.display = 'none';
+  }
+  if (measurePts.length >= 2) {
+    const pB = projectToScreen(measurePts[1]);
+    if (pB) { lblB.style.display = 'block'; lblB.style.left = pB.x + 'px'; lblB.style.top = pB.y + 'px'; }
+    else lblB.style.display = 'none';
+
+    const mid = new THREE.Vector3().addVectors(measurePts[0], measurePts[1]).multiplyScalar(0.5);
+    const pM = projectToScreen(mid);
+    if (pM) {
+      const r = computeReading(measurePts[0], measurePts[1]);
+      lblMid.textContent = `${r.d3.toFixed(2)} m → ${realMToModelCm(r.d3).toFixed(1)} cm`;
+      lblMid.style.display = 'block';
+      lblMid.style.left = pM.x + 'px';
+      lblMid.style.top = pM.y + 'px';
+    } else lblMid.style.display = 'none';
+  }
+  // Keep pin rings facing camera
+  measureMarkers.forEach(g => { if (g.children[1]) g.children[1].lookAt(camera.position); });
+}
+
+// ===== MEASUREMENT LOG (LAST 5) =====
+function pushLog(r) {
+  logCounter += 1;
+  measurementLog.unshift({ id: logCounter, rawD3: r.d3 / scaleMultiplier, rawDh: r.dh / scaleMultiplier, rawDv: r.dv / scaleMultiplier });
+  if (measurementLog.length > 5) measurementLog.pop();
+  renderLog();
+}
+
+function renderLog() {
+  const el = document.getElementById('logList');
+  if (!measurementLog.length) {
+    el.innerHTML = '<div class="log-empty">No readings yet — measure two points to log here for your worksheet.</div>';
+    return;
+  }
+  el.innerHTML = measurementLog.map((item) => {
+    const d3 = item.rawD3 * scaleMultiplier;
+    const dh = item.rawDh * scaleMultiplier;
+    const dv = item.rawDv * scaleMultiplier;
+    const cm3 = realMToModelCm(d3);
+    return `<div class="log-item">
+      <div class="log-num">#${item.id}</div>
+      <div>
+        <div class="log-vals">${d3.toFixed(2)} m → <span class="m-cm">${cm3.toFixed(1)} cm</span></div>
+        <div class="log-sub">H: ${dh.toFixed(2)} m · V: ${dv.toFixed(2)} m (1:${studentScaleDenom})</div>
+      </div>
+      <button class="btn sm" style="padding:3px 7px; min-height:26px;" onclick="removeLogItem(${item.id})" title="Remove">×</button>
+    </div>`;
+  }).join('');
+}
+
+function removeLogItem(id) {
+  measurementLog = measurementLog.filter(x => x.id !== id);
+  renderLog();
+}
+
+function clearLog() {
+  measurementLog = [];
+  renderLog();
+}
+
+function copyLogText() {
+  if (!measurementLog.length) { showToast('Nothing in log yet'); return; }
+  const lines = measurementLog.map(item => {
+    const d3 = item.rawD3 * scaleMultiplier;
+    const dh = item.rawDh * scaleMultiplier;
+    const dv = item.rawDv * scaleMultiplier;
+    return `#${item.id}: Real ${d3.toFixed(2)} m -> Model (1:${studentScaleDenom}) ${realMToModelCm(d3).toFixed(1)} cm [H: ${dh.toFixed(2)} m, V: ${dv.toFixed(2)} m]`;
+  });
+  const text = lines.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('✓ Measurement log copied!'));
+  } else {
+    showToast('Log ready in panel');
+  }
+}
+
+// ===== REFERENCE PHOTO GALLERY =====
+function buildPhotoGallery() {
+  const grid = document.getElementById('photoGrid');
+  grid.innerHTML = REFERENCE_PHOTOS.map((p, idx) => `
+    <div class="photo-card" onclick="openLightbox(${idx})">
+      <img src="${p.src}" alt="${p.title}" loading="lazy">
+      <div class="photo-cap">
+        <strong>${p.title}</strong>
+        <span>${p.desc}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function togglePhotoDrawer() {
+  const drawer = document.getElementById('photoDrawer');
+  const open = drawer.classList.toggle('open');
+  document.getElementById('btnPhotos').classList.toggle('active', open);
+  if (open) document.getElementById('calibDrawer').classList.remove('open');
+}
+
+function openLightbox(idx) {
+  const p = REFERENCE_PHOTOS[idx];
+  document.getElementById('lbImg').src = p.src;
+  document.getElementById('lbTitle').textContent = p.title;
+  document.getElementById('lbDesc').textContent = p.desc;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function closeLightbox(ev) {
+  if (ev && ev.target !== document.getElementById('lightbox')) return;
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+// ===== TEACHER SCALE CALIBRATION =====
+function toggleCalibDrawer() {
+  const drawer = document.getElementById('calibDrawer');
+  const open = drawer.classList.toggle('open');
+  document.getElementById('btnCalib').classList.toggle('active', open);
+  if (open) {
+    document.getElementById('photoDrawer').classList.remove('open');
+    document.getElementById('btnPhotos').classList.remove('active');
+  }
+}
+
+function syncCalibUI() {
+  document.getElementById('scaleMultInput').value = scaleMultiplier.toFixed(3);
+  document.getElementById('calibStatusText').textContent =
+    `Active multiplier: ${scaleMultiplier.toFixed(3)}× (1 m = 2.0 cm at 1:50 · 4.0 cm at 1:25)`;
+}
+
+function saveScaleMultiplier() {
+  const v = parseFloat(document.getElementById('scaleMultInput').value);
+  if (!isFinite(v) || v <= 0) { showToast('Enter a positive multiplier'); return; }
+  scaleMultiplier = v;
+  localStorage.setItem(STORAGE_MULT_KEY, String(scaleMultiplier));
+  syncCalibUI();
+  updateMeasureReadout();
+  renderLog();
+  showToast(`✓ Saved calibration multiplier: ${scaleMultiplier.toFixed(3)}×`);
+}
+
+function resetScaleMultiplier() {
+  scaleMultiplier = 1.0;
+  localStorage.setItem(STORAGE_MULT_KEY, '1.0');
+  syncCalibUI();
+  updateMeasureReadout();
+  renderLog();
+  showToast('✓ Multiplier reset to 1.000×');
+}
+
+function calibrateFromLastMeasure() {
+  if (measurePts.length < 2) {
+    showToast('Measure 2 points on a known edge first!');
+    return;
+  }
+  const knownM = parseFloat(document.getElementById('knownRealInput').value);
+  if (!isFinite(knownM) || knownM <= 0) return;
+  const rawDist = measurePts[0].distanceTo(measurePts[1]);
+  if (rawDist <= 0.0001) return;
+  scaleMultiplier = knownM / rawDist;
+  localStorage.setItem(STORAGE_MULT_KEY, String(scaleMultiplier));
+  syncCalibUI();
+  updateMeasureReadout();
+  renderLog();
+  showToast(`✓ Calibrated! Last reading now equals ${knownM.toFixed(2)} m`);
+}
+
+function toggleGrid() {
+  gridVisible = !gridVisible;
+  groundGrid.visible = gridVisible;
+  document.getElementById('btnToggleGrid').textContent = gridVisible ? '# Grid: ON' : '# Grid: OFF';
+}
+
+function toggleBrightness() {
+  brightMode = !brightMode;
+  ambientLight.intensity = brightMode ? 1.15 : 0.72;
+  hemiLight.intensity = brightMode ? 0.55 : 0.35;
+  document.getElementById('btnBrightMode').textContent = brightMode ? '☀ Bright: ON' : '🌙 Bright: OFF';
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+
+// Keyboard shortcuts (desktop convenience)
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'm' || e.key === 'M') setMode(appMode === 'measure' ? 'orbit' : 'measure');
+  if (e.key === 'Escape') { closeLightbox(); clearMeasure(); }
+  if (e.key === '1') setCameraPreset('front');
+  if (e.key === '2') setCameraPreset('side');
+  if (e.key === '3') setCameraPreset('top');
+  if (e.key === 'r' || e.key === 'R') setCameraPreset('reset');
+});
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>S2 STEAM 30-Min Pre-Holiday Sprint — Teacher Projection Deck</title>
+<style>
+  :root {
+    --bg: #070d19;
+    --slide-bg: linear-gradient(155deg, #0f172a 0%, #0b1220 65%, #111c33 100%);
+    --card: rgba(30, 41, 59, 0.72);
+    --card-solid: #162236;
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --violet: #a78bfa;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Microsoft JhengHei", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font);
+  }
+
+  /* ===== TOP BAR (SLIDE META + CLICKABLE STAGE TIMER) ===== */
+  .deck-top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    height: 62px; padding: 0 20px;
+    background: rgba(7, 13, 25, 0.88);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .top-left { display: flex; align-items: center; gap: 12px; }
+  .school-pill {
+    font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 5px 11px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.4);
+  }
+  .stage-label { font-size: 0.9rem; font-weight: 700; color: var(--muted); }
+
+  /* Clickable Stage Timer */
+  .timer-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: #111c33; border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 5px 10px;
+  }
+  .timer-pill.running { border-color: var(--accent); box-shadow: 0 0 18px rgba(56, 189, 248, 0.2); }
+  .timer-pill.warn { border-color: var(--amber); }
+  .timer-pill.done { border-color: var(--red); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+  .timer-clock {
+    font-family: var(--mono); font-size: 1.28rem; font-weight: 900;
+    color: var(--accent); min-width: 70px; text-align: center; cursor: pointer;
+  }
+  .timer-pill.warn .timer-clock { color: var(--amber); }
+  .timer-pill.done .timer-clock { color: var(--red); }
+
+  .t-btn {
+    border: 1px solid var(--border); background: #1e293b; color: var(--text);
+    border-radius: 8px; padding: 5px 10px; font-size: 0.78rem; font-weight: 800;
+    cursor: pointer; font-family: var(--font);
+  }
+  .t-btn.go { background: var(--green); color: #064e3b; border-color: var(--green); }
+  .t-btn:active { transform: scale(0.95); }
+
+  /* ===== SLIDE STAGE ===== */
+  .stage {
+    position: fixed; top: 62px; bottom: 58px; left: 0; right: 0;
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    padding: 16px 30px;
+    background: var(--slide-bg);
+    display: flex; flex-direction: column; justify-content: flex-start;
+    opacity: 0; pointer-events: none; transform: translateX(24px);
+    transition: opacity 0.24s ease, transform 0.24s ease;
+    overflow-y: auto;
+  }
+  .slide.active { opacity: 1; pointer-events: auto; transform: translateX(0); }
+
+  .slide-inner {
+    max-width: 1220px; width: 100%; margin: auto;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+  .kicker .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+  h1.slide-title {
+    font-size: clamp(1.5rem, 2.6vw, 2.35rem);
+    font-weight: 900; letter-spacing: -0.02em; line-height: 1.12;
+  }
+  .lead { font-size: clamp(0.92rem, 1.3vw, 1.1rem); color: #cbd5e1; line-height: 1.4; }
+
+  /* Layouts */
+  .cols-2 { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 18px; align-items: stretch; }
+  .cols-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+  .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .cols-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 13px 16px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .card.accent { border-color: rgba(56, 189, 248, 0.5); background: rgba(14, 116, 144, 0.14); }
+  .card.green { border-color: rgba(52, 211, 153, 0.5); background: rgba(6, 95, 70, 0.18); }
+  .card.amber { border-color: rgba(251, 191, 36, 0.55); background: rgba(146, 64, 14, 0.2); }
+  .card.red { border-color: rgba(248, 113, 113, 0.55); background: rgba(153, 27, 27, 0.2); }
+
+  .card h2 { font-size: 1.04rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .card p, .card li { font-size: 0.9rem; color: #e2e8f0; line-height: 1.4; }
+  .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+
+  .big-eq {
+    font-family: var(--mono); font-size: clamp(0.92rem, 1.38vw, 1.24rem);
+    font-weight: 900; color: var(--green);
+    background: rgba(7, 13, 25, 0.72); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 12px; text-align: center;
+    white-space: nowrap;
+  }
+  .big-eq.amber { color: var(--amber); }
+
+  /* Real Entrance Photo Frame */
+  .photo-frame {
+    position: relative; border-radius: 14px; overflow: hidden;
+    border: 1.5px solid var(--border); background: #0b1220;
+    min-height: 240px; height: 100%; display: flex; flex-direction: column;
+  }
+  .photo-frame img {
+    width: 100%; height: 100%; object-fit: cover; flex: 1; display: block;
+  }
+  .photo-tag {
+    position: absolute; bottom: 10px; left: 10px; right: 10px;
+    background: rgba(7, 13, 25, 0.84); border: 1px solid var(--border);
+    backdrop-filter: blur(6px); border-radius: 10px; padding: 8px 12px;
+    font-size: 0.84rem; font-weight: 700; color: #f8fafc;
+  }
+  .photo-tag span { display: block; font-size: 0.75rem; font-weight: 500; color: #cbd5e1; }
+
+  /* Rule Badges */
+  .rule-num {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 900; font-family: var(--mono); font-size: 1rem;
+    background: var(--accent); color: #082f49; flex-shrink: 0;
+  }
+  .rule-num.green { background: var(--green); color: #064e3b; }
+  .rule-num.amber { background: var(--amber); color: #451a03; }
+  .rule-num.red { background: var(--red); color: #450a0a; }
+
+  .launch-link {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--accent); color: #082f49; font-weight: 800;
+    text-decoration: none; padding: 9px 15px; border-radius: 10px;
+    font-size: 0.92rem; width: fit-content;
+  }
+
+  /* Timeline */
+  .timeline {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    position: relative;
+  }
+  .tl-node {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .tl-node.now { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+  .tl-node.final { border-color: var(--green); background: rgba(52, 211, 153, 0.14); }
+  .tl-month {
+    font-size: 0.78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--amber);
+  }
+  .tl-node.now .tl-month { color: var(--accent); }
+  .tl-node.final .tl-month { color: var(--green); }
+  .tl-node h3 { font-size: 1.08rem; font-weight: 800; }
+  .tl-node p { font-size: 0.88rem; color: #cbd5e1; line-height: 1.42; }
+
+  /* ===== BOTTOM NAV BAR ===== */
+  .deck-bottom {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+    height: 58px; padding: 0 20px;
+    background: rgba(7, 13, 25, 0.92);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .nav-group { display: flex; align-items: center; gap: 8px; }
+  .nav-btn {
+    border: 1px solid var(--border); background: #1e293b; color: var(--text);
+    border-radius: 10px; padding: 8px 14px; font-size: 0.86rem; font-weight: 800;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    font-family: var(--font);
+  }
+  .nav-btn.primary { background: var(--accent); color: #082f49; border-color: var(--accent); }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .dots { display: flex; align-items: center; gap: 8px; }
+  .dot-btn {
+    width: 11px; height: 11px; border-radius: 999px; border: none;
+    background: #334155; cursor: pointer; transition: all 0.18s;
+  }
+  .dot-btn.active { width: 28px; background: var(--accent); }
+
+  @media (max-width: 900px) {
+    .slide { padding: 16px 18px; justify-content: flex-start; }
+    .cols-2, .cols-eq, .cols-3, .cols-4, .timeline { grid-template-columns: 1fr; }
+    .stage-label { display: none; }
+    .photo-frame img { max-height: 230px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR WITH BUILT-IN STAGE TIMER -->
+<header class="deck-top">
+  <div class="top-left">
+    <span class="school-pill">S2 STEAM · 30-Min Sprint</span>
+    <span class="stage-label" id="topStageLabel">Stage 1 · 0–5 min</span>
+  </div>
+
+  <div class="timer-pill" id="timerPill" title="Tap clock or button to start/pause stage timer">
+    <span style="font-size:0.74rem; color:var(--muted); font-weight:800;">⏱ STAGE</span>
+    <span class="timer-clock" id="timerClock" onclick="toggleTimer()">05:00</span>
+    <button class="t-btn go" id="btnTimerGo" onclick="toggleTimer()">Start</button>
+    <button class="t-btn" onclick="resetSlideTimer()">Reset</button>
+    <button class="t-btn" onclick="addMinute()">+1m</button>
+  </div>
+</header>
+
+<!-- SLIDES -->
+<main class="stage" id="stage">
+
+  <!-- SLIDE 1: SCALE MYSTERY HOOK (0-5 min) -->
+  <section class="slide active" data-stage="Stage 1 · Scale Mystery Hook (0–5 min)" data-minutes="5">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span> 0–5 min · Warm-Up Hook</div>
+      <h1 class="slide-title">Scale Mystery &amp; The Hybrid Maker Rule</h1>
+
+      <div class="cols-2">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card amber">
+            <h2>🕵️‍♂️ Mystery Object #1: 3D-Printed Classroom Desk</h2>
+            <p>A real student desk is <strong>60 cm</strong> wide. Our 3D-printed benchmark desk is <strong>2.4 cm</strong> wide.</p>
+            <div class="big-eq amber">60 cm ÷ 2.4 cm = 25 → 1:25 (1 m = 4 cm)</div>
+            <p style="font-size:0.88rem; color:#fde68a;"><strong>1 Group</strong> builds our Classroom at <strong>1:25</strong> so desks &amp; doors show crisp detail!</p>
+          </div>
+
+          <div class="card accent">
+            <h2>🏫 Mystery Object #2: Canopy School Sign</h2>
+            <p>Our real entrance is ~12 m wide. To fit comfortably on a foam base, <strong>3 Groups</strong> build the School Entrance at:</p>
+            <div class="big-eq">Scale 1:50 → 1 m real = 2.0 cm model</div>
+          </div>
+
+          <div class="card green">
+            <h2>⚡ The Hybrid Maker Rule</h2>
+            <p><strong>5 mm Foam Board = Big Structure</strong> (base, walls, steps, canopy) &nbsp;+&nbsp; <strong>3D Printer = Fine Details</strong> (desks, canopy letters, custom upgrades!)</p>
+          </div>
+        </div>
+
+        <div class="photo-frame">
+          <img src="./assets/photos/entrance-front.jpg" alt="S.K.H. Bishop Baker Secondary School Main Entrance">
+          <div class="photo-tag">
+            S.K.H. Bishop Baker Secondary School — Main Entrance
+            <span>3 Groups: Entrance (1:50) · 1 Group: Classroom (1:25)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: MATH LOCK-IN & CREATIVE SPARK (5-12 min) -->
+  <section class="slide" data-stage="Stage 2 · Math Lock-In &amp; Creative Spark (5–12 min)" data-minutes="7">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span> 5–12 min · Measure, Convert &amp; Dream</div>
+      <h1 class="slide-title">Math Lock-In &amp; Pick 1 "Dream Upgrade"</h1>
+
+      <div class="cols-2">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card accent">
+            <h2>📱 Step 1: Use the iPad 3D GLB Ruler (3 min)</h2>
+            <ul>
+              <li>Tap <strong>1:50 Entrance</strong> or <strong>1:25 Classroom</strong> at the top of the screen.</li>
+              <li>Switch to <strong>📏 Measure</strong>, tap <strong>Point A</strong> and <strong>Point B</strong> on the 3D entrance.</li>
+              <li>Copy your <strong>5 key numbers</strong> from the Measurement Log straight onto your worksheet table!</li>
+            </ul>
+            <a class="launch-link" href="./index.html" target="_blank">🏫 Open Live 3D GLB Measurer ↗</a>
+          </div>
+
+          <div class="card green">
+            <h2>✨ Step 2: Creative Spark — 1 "Dream Upgrade" (4 min)</h2>
+            <p>Sketch your floor footprint on the worksheet grid (solid lines), then add <strong>ONE architectural upgrade</strong> (dashed lines):</p>
+            <ul>
+              <li>☔ Extended rain shelter / green roof canopy</li>
+              <li>♿ Accessible ramp alongside the 7 tiled steps</li>
+              <li>🌿 Shaded student seating bench, mural frame, or smart study nook</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="photo-frame">
+          <img src="./assets/photos/entrance-steps-mural.jpg" alt="7 entrance steps and Dat Deus Incrementum mural">
+          <div class="photo-tag">
+            Measure Key Landmarks First!
+            <span>7 steps (~1.05 m rise), canopy height (~3.2 m), pillar width &amp; lobby doors</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: RAPID PIN-STACKING RULES (12-24 min) -->
+  <section class="slide" data-stage="Stage 3 · Rapid Pin-Stacking Sprint (12–24 min)" data-minutes="12">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span> 12–24 min · Hands-On Foam-Board Build</div>
+      <h1 class="slide-title">Rapid Pin-Stacking Rules — Build Fast, Test Scale!</h1>
+
+      <div class="cols-2">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card red">
+            <h2><span class="rule-num red">1</span> Map Pins ONLY — Zero Glue Today!</h2>
+            <p>Push map pins straight through pre-cut 5 mm foam-board joints. <strong>No glue</strong> means instant fixes now and safe flat storage over the holiday!</p>
+          </div>
+
+          <div class="card amber">
+            <h2><span class="rule-num amber">2</span> 5 mm Wall Thickness Check</h2>
+            <p>Every foam sheet is <strong>5 mm (0.5 cm)</strong> thick:</p>
+            <ul>
+              <li>At <strong>1:50</strong>: 1 layer = <strong>0.25 m</strong> real → stack <strong>4 strips</strong> for the 7 entrance steps (~1.05 m)!</li>
+              <li>At <strong>1:25</strong>: 1 layer = <strong>0.125 m</strong> real → double-check inner room clearances!</li>
+            </ul>
+          </div>
+
+          <div class="card green">
+            <h2><span class="rule-num green">3</span> Physical Sanity-Check with 3D Props</h2>
+            <p>Stand your <strong>3D-printed desk (1:25)</strong> or <strong>canopy sign (1:50)</strong> right beside your pinned walls. Does it look realistic? Fix proportions immediately!</p>
+          </div>
+        </div>
+
+        <div class="photo-frame">
+          <img src="./assets/photos/entrance-right-pillar.jpg" alt="Right pillar, canopy, and steps reference">
+          <div class="photo-tag">
+            Check Pillars, Overhang &amp; Steps Alignment
+            <span>Use your pinned 3D model + 3D-printed prop to verify visual scale</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: REAL ENTRANCE DETAIL GALLERY (Visual Reference) -->
+  <section class="slide" data-stage="Reference · Real Entrance Architectural Details" data-minutes="5">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span> Visual Reference · Keep Projected During Build</div>
+      <h1 class="slide-title">Campus Detail Board — S.K.H. Bishop Baker Entrance</h1>
+
+      <div class="cols-4">
+        <div class="photo-frame">
+          <img src="./assets/photos/entrance-front.jpg" alt="Front canopy and steps">
+          <div class="photo-tag">Front Facade<span>7 steps + recessed lobby</span></div>
+        </div>
+        <div class="photo-frame">
+          <img src="./assets/photos/entrance-canopy-balconies.jpg" alt="Canopy lettering and green balconies">
+          <div class="photo-tag">3D Canopy Sign<span>Raised black letters on beam</span></div>
+        </div>
+        <div class="photo-frame">
+          <img src="./assets/photos/entrance-chinese-sign.jpg" alt="Chinese school facade lettering">
+          <div class="photo-tag">Upper Wing<span>聖公會白約翰會督中學</span></div>
+        </div>
+        <div class="photo-frame">
+          <img src="./assets/photos/entrance-blue-staircase.jpg" alt="Blue and ochre staircase">
+          <div class="photo-tag">Right Landmark<span>Blue &amp; ochre stair tower</span></div>
+        </div>
+      </div>
+
+      <div class="card accent" style="flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+        <p><strong>Tip for Builders:</strong> Use the collapsible <strong>📷 Photos (7)</strong> drawer inside the iPad 3D Measurer to zoom in on any corner, plaque, or balcony!</p>
+        <a class="launch-link" href="./worksheet_s2_steam.html" target="_blank">📝 View Group Worksheet ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: HOLIDAY SAVE-STATE & JANUARY WISHLIST (24-30 min) -->
+  <section class="slide" data-stage="Stage 4 · Holiday Save-State &amp; Exit Ticket (24–30 min)" data-minutes="6">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span> 24–30 min · Save Your Progress Before Packing Up!</div>
+      <h1 class="slide-title">Holiday Save-State (3 Photos) &amp; January 3D-Print Wishlist</h1>
+
+      <div class="cols-3">
+        <div class="card accent">
+          <h2><span class="rule-num">1</span> Bird's-Eye Photo</h2>
+          <p>Hold the iPad <strong>straight above</strong> your pinned foam model so the entire floor plan &amp; Dream Upgrade layout are captured clearly.</p>
+        </div>
+        <div class="card green">
+          <h2><span class="rule-num green">2</span> Eye-Level + Benchmark</h2>
+          <p>Shoot from eye level with your <strong>3D-printed desk (1:25)</strong> or <strong>canopy sign (1:50)</strong> standing right next to your foam walls.</p>
+        </div>
+        <div class="card amber">
+          <h2><span class="rule-num amber">3</span> Worksheet Math Table</h2>
+          <p>Take one crisp photo of your completed <strong>Math Lock-In Table &amp; Sketch</strong> so zero measurements are lost over the holiday!</p>
+        </div>
+      </div>
+
+      <div class="card" style="border-color: rgba(167, 139, 250, 0.55); background: rgba(91, 33, 182, 0.16);">
+        <h2>🖨️ Exit Ticket: January 3D-Print Wishlist (Target Sizes in Millimeters!)</h2>
+        <div class="cols-eq">
+          <p><strong>Slot 1 — 1 Realistic Detail:</strong> Something too intricate to cut from 5 mm foam (e.g., 3D canopy lettering, school plaque, classroom desk, handrail).</p>
+          <p><strong>Slot 2 — 1 Creative Upgrade:</strong> Your group's signature redesign piece (e.g., arched rain shelter, solar bench, accessible ramp rail) with <strong>L × W × H (mm)</strong>!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: ROAD TO MARCH TIMELINE -->
+  <section class="slide" data-stage="Wrap-Up · Road to March Timeline" data-minutes="2">
+    <div class="slide-inner">
+      <div class="kicker"><span class="dot"></span> Project Roadmap · December → March</div>
+      <h1 class="slide-title">Road to March — From Pinned Prototype to Final Showcase</h1>
+
+      <div class="timeline">
+        <div class="tl-node now">
+          <div class="tl-month">TODAY · PRE-HOLIDAY</div>
+          <h3>📌 Lock Math &amp; Pin Prototype</h3>
+          <p>Measure on iPad 3D scan, pin 5 mm foam walls (zero glue), snap 3 Save-State photos, and submit your 3D-print wishlist.</p>
+        </div>
+        <div class="tl-node">
+          <div class="tl-month">JANUARY</div>
+          <h3>🧴 Permanent Glue &amp; Tinkercad</h3>
+          <p>Glue foam walls permanently with <strong>White PVA Glue only</strong> (no solvent glue!). Design &amp; 3D-print your wishlist parts in Tinkercad.</p>
+        </div>
+        <div class="tl-node">
+          <div class="tl-month">FEBRUARY</div>
+          <h3>🎨 Final Assembly &amp; Poster</h3>
+          <p>Install 3D-printed details, finish surfaces, and produce your <strong>SAFER Mathematical Modelling Poster</strong> with scale &amp; error analysis.</p>
+        </div>
+        <div class="tl-node final">
+          <div class="tl-month">MARCH DEADLINE</div>
+          <h3>🏆 Campus Model Showcase</h3>
+          <p>Present your completed architectural scale model &amp; redesign pitch for S.K.H. Bishop Baker Secondary School!</p>
+        </div>
+      </div>
+
+      <div class="card amber" style="flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <p><strong>Before You Leave:</strong> Return all map pins &amp; 3D-printed benchmarks · Store labeled foam parts · Upload your 3 iPad Save-State photos!</p>
+        <span style="font-weight:800; color:var(--amber);">Happy Holidays &amp; See You in January! 🎉</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- BOTTOM NAVIGATION BAR -->
+<footer class="deck-bottom">
+  <div class="nav-group">
+    <a class="nav-btn" href="./index.html">🏫 3D Measurer</a>
+    <a class="nav-btn" href="./worksheet_s2_steam.html">📝 Worksheet</a>
+  </div>
+
+  <div class="dots" id="slideDots" aria-label="Slide selector"></div>
+
+  <div class="nav-group">
+    <span id="slideCounter" style="font-family:var(--mono); font-size:0.84rem; color:var(--muted); margin-right:4px;">1 / 6</span>
+    <button class="nav-btn" id="btnPrev" onclick="prevSlide()">← Prev</button>
+    <button class="nav-btn primary" id="btnNext" onclick="nextSlide()">Next →</button>
+  </div>
+</footer>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let currentIdx = 0;
+
+// Stage Timer State
+let remainingSec = 300;
+let timerInterval = null;
+let timerRunning = false;
+
+function initDeck() {
+  const dotsWrap = document.getElementById('slideDots');
+  dotsWrap.innerHTML = slides.map((_, i) =>
+    `<button class="dot-btn ${i === 0 ? 'active' : ''}" onclick="goToSlide(${i})" aria-label="Slide ${i + 1}"></button>`
+  ).join('');
+  applySlide(0);
+}
+
+function applySlide(idx) {
+  currentIdx = Math.max(0, Math.min(slides.length - 1, idx));
+  slides.forEach((s, i) => s.classList.toggle('active', i === currentIdx));
+  document.querySelectorAll('.dot-btn').forEach((d, i) => d.classList.toggle('active', i === currentIdx));
+
+  const active = slides[currentIdx];
+  document.getElementById('topStageLabel').textContent = active.dataset.stage || '';
+  document.getElementById('slideCounter').textContent = `${currentIdx + 1} / ${slides.length}`;
+  document.getElementById('btnPrev').disabled = currentIdx === 0;
+  document.getElementById('btnNext').disabled = currentIdx === slides.length - 1;
+
+  // Auto-load slide's stage timer when paused
+  if (!timerRunning) {
+    const mins = parseInt(active.dataset.minutes || '5', 10);
+    remainingSec = mins * 60;
+    renderTimer();
+  }
+}
+
+function goToSlide(idx) {
+  stopTimer();
+  applySlide(idx);
+  const mins = parseInt(slides[currentIdx].dataset.minutes || '5', 10);
+  remainingSec = mins * 60;
+  renderTimer();
+}
+
+function nextSlide() { if (currentIdx < slides.length - 1) goToSlide(currentIdx + 1); }
+function prevSlide() { if (currentIdx > 0) goToSlide(currentIdx - 1); }
+
+// ===== STAGE TIMER =====
+function renderTimer() {
+  const mm = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+  const ss = String(remainingSec % 60).padStart(2, '0');
+  document.getElementById('timerClock').textContent = `${mm}:${ss}`;
+
+  const pill = document.getElementById('timerPill');
+  pill.classList.toggle('running', timerRunning && remainingSec > 60);
+  pill.classList.toggle('warn', remainingSec > 0 && remainingSec <= 60);
+  pill.classList.toggle('done', remainingSec === 0);
+
+  const btn = document.getElementById('btnTimerGo');
+  btn.textContent = timerRunning ? 'Pause' : 'Start';
+}
+
+function toggleTimer() {
+  if (timerRunning) {
+    stopTimer();
+  } else {
+    if (remainingSec <= 0) resetSlideTimer();
+    timerRunning = true;
+    timerInterval = setInterval(() => {
+      if (remainingSec > 0) {
+        remainingSec -= 1;
+        renderTimer();
+        if (remainingSec === 0) {
+          stopTimer();
+          playChime();
+        }
+      }
+    }, 1000);
+    renderTimer();
+  }
+}
+
+function stopTimer() {
+  timerRunning = false;
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  renderTimer();
+}
+
+function resetSlideTimer() {
+  stopTimer();
+  const mins = parseInt(slides[currentIdx].dataset.minutes || '5', 10);
+  remainingSec = mins * 60;
+  renderTimer();
+}
+
+function addMinute() {
+  remainingSec += 60;
+  renderTimer();
+}
+
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523.25, 659.25, 783.99].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.16);
+      osc.stop(ctx.currentTime + i * 0.16 + 0.45);
+    });
+  } catch (e) {}
+}
+
+// Keyboard navigation
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+  else if (e.key === ' ') { e.preventDefault(); toggleTimer(); }
+});
+
+// Touch swipe navigation for iPad
+let touchStartX = 0, touchStartY = 0;
+const stageEl = document.getElementById('stage');
+stageEl.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 1) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }
+}, { passive: true });
+stageEl.addEventListener('touchend', (e) => {
+  if (e.changedTouches.length === 1) {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) nextSlide();
+      else prevSlide();
+    }
+  }
+}, { passive: true });
+
+initDeck();
+</script>
+</body>
+</html>

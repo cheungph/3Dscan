@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S2 STEAM 30-Min Sprint Worksheet (A4 Printable)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 9mm 10mm;
+  }
+
+  :root {
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #0f172a;
+    --soft-line: #94a3b8;
+    --tint: #f1f5f9;
+    --accent-bg: #e0f2fe;
+    --amber-bg: #fef3c7;
+    --green-bg: #dcfce7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Arial, sans-serif;
+    color: var(--ink);
+    background: #cbd5e1;
+    padding: 14px 12px 36px;
+    font-size: 9.2pt;
+    line-height: 1.3;
+  }
+
+  /* Screen-only helper toolbar */
+  .screen-bar {
+    width: 210mm;
+    max-width: 100%;
+    margin: 0 auto 12px;
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+  }
+  .screen-bar .left { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .screen-bar .actions { display: flex; align-items: center; gap: 8px; }
+  .s-btn {
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .s-btn.primary { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
+  .s-btn:hover { opacity: 0.92; }
+
+  /* Exact Single A4 Page Container */
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    max-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 9mm 10mm;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Header */
+  .hdr {
+    border: 1.8px solid var(--line);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .hdr-top {
+    background: #0f172a;
+    color: #ffffff;
+    padding: 5px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .hdr-top h1 { font-size: 10.6pt; font-weight: 800; letter-spacing: 0.005em; white-space: nowrap; }
+  .hdr-top .school { font-size: 8.1pt; font-weight: 600; opacity: 0.92; white-space: nowrap; }
+
+  .hdr-meta {
+    display: grid;
+    grid-template-columns: 1.05fr 1.65fr 1.75fr;
+    border-top: 1px solid var(--line);
+    font-size: 8.4pt;
+  }
+  .hdr-meta > div {
+    padding: 4.5px 8px;
+    border-right: 1px solid var(--line);
+  }
+  .hdr-meta > div:last-child { border-right: none; }
+
+  .chk {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border: 1.3px solid var(--line);
+    border-radius: 1.5px;
+    margin-right: 4px;
+    vertical-align: -1.5px;
+    background: #ffffff;
+  }
+
+  /* Dual Scale Anchor Strip */
+  .anchor-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .anchor-box {
+    border: 1.4px solid var(--line);
+    border-radius: 4px;
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 8.4pt;
+  }
+  .anchor-box.ent { background: var(--accent-bg); }
+  .anchor-box.cls { background: var(--amber-bg); }
+  .anchor-box .ratio { font-weight: 900; font-size: 9pt; }
+  .anchor-box .eq { font-family: ui-monospace, Consolas, monospace; font-weight: 800; font-size: 8.9pt; white-space: nowrap; margin-left: 8px; }
+  .anchor-box .sub { font-size: 7.2pt; color: var(--muted); }
+
+  /* Section Headings */
+  .sec-title {
+    background: #e2e8f0;
+    border: 1.3px solid var(--line);
+    border-bottom: none;
+    padding: 3px 8px;
+    font-size: 8.9pt;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sec-title .time-tag {
+    font-size: 7.6pt;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.4pt;
+  }
+  th, td {
+    border: 1.2px solid var(--line);
+    padding: 3.5px 6px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    background: #f8fafc;
+    font-weight: 800;
+    font-size: 7.8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .row-h { height: 22px; }
+  .center { text-align: center; }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+
+  /* Sketch Section */
+  .sketch-wrap {
+    border: 1.3px solid var(--line);
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+  }
+  .grid-canvas {
+    height: 84mm;
+    border-right: 1.2px solid var(--line);
+    background-color: #ffffff;
+    background-image:
+      linear-gradient(to right, #cbd5e1 0.5pt, transparent 0.5pt),
+      linear-gradient(to bottom, #cbd5e1 0.5pt, transparent 0.5pt),
+      linear-gradient(to right, #94a3b8 0.7pt, transparent 0.7pt),
+      linear-gradient(to bottom, #94a3b8 0.7pt, transparent 0.7pt);
+    background-size: 5mm 5mm, 5mm 5mm, 20mm 20mm, 20mm 20mm;
+    position: relative;
+    padding: 4px 6px;
+  }
+  .grid-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #64748b;
+    border-radius: 3px;
+    padding: 1.5px 5px;
+    font-size: 7.3pt;
+    font-weight: 700;
+    color: #334155;
+  }
+  .grid-legend {
+    position: absolute;
+    bottom: 4px;
+    left: 6px;
+    right: 6px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 6.9pt;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.93);
+    padding: 2.5px 6px;
+    border: 0.8px solid #94a3b8;
+    border-radius: 3px;
+  }
+
+  .upgrade-panel {
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #fafafa;
+    font-size: 8.2pt;
+  }
+  .upgrade-panel h3 {
+    font-size: 8.6pt;
+    font-weight: 800;
+    margin-bottom: 3px;
+  }
+  .write-line {
+    border-bottom: 1px dotted #475569;
+    height: 15px;
+    margin-bottom: 3px;
+  }
+  .pin-rule {
+    background: #fef3c7;
+    border: 1.2px solid #0f172a;
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-size: 7.5pt;
+    line-height: 1.32;
+  }
+
+  /* Bottom 2-Column Row: Holiday Checklist + January Wishlist */
+  .bottom-split {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 6px;
+    flex: 1;
+  }
+  .card-box {
+    border: 1.3px solid var(--line);
+    display: flex;
+    flex-direction: column;
+  }
+  .card-box .sec-title {
+    border: none;
+    border-bottom: 1.2px solid var(--line);
+  }
+  .check-list {
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 8.1pt;
+    flex: 1;
+    justify-content: space-between;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 3.5px 5px;
+    background: var(--green-bg);
+    border: 1px solid #86efac;
+    border-radius: 4px;
+  }
+  .check-item .big-chk {
+    flex-shrink: 0;
+    width: 13px; height: 13px;
+    border: 1.5px solid var(--line);
+    background: #ffffff;
+    border-radius: 2px;
+    margin-top: 1px;
+  }
+  .check-item strong { display: block; font-size: 8.1pt; }
+  .check-item span { font-size: 7.3pt; color: #334155; }
+
+  .wishlist-tbl td { padding: 4px 5px; vertical-align: top; }
+  .wishlist-tbl .sub-prompt { font-size: 7.2pt; color: var(--muted); display: block; margin-top: 1px; }
+
+  /* Footer Sign-off */
+  .footer-bar {
+    border: 1.4px solid var(--line);
+    border-radius: 4px;
+    padding: 4px 8px;
+    background: var(--tint);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 7.9pt;
+    font-weight: 700;
+  }
+
+  @media print {
+    body { background: #ffffff; padding: 0; }
+    .screen-bar { display: none !important; }
+    .sheet {
+      width: auto;
+      min-height: auto;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+      overflow: visible;
+    }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="screen-bar">
+  <div class="left">
+    <strong>📝 S2 STEAM Pre-Holiday Sprint Worksheet</strong>
+    <span style="color:#94a3b8;">Single-Page A4 Portrait · Print at 100% Scale</span>
+  </div>
+  <div class="actions">
+    <a class="s-btn" href="./index.html">🏫 3D Measurer</a>
+    <a class="s-btn" href="./lesson_slides.html">📽 Slides</a>
+    <button class="s-btn primary" onclick="window.print()">🖨 Print / Save PDF (A4)</button>
+  </div>
+</div>
+
+<main class="sheet">
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="hdr-top">
+      <h1>S2 STEAM Maker Sprint: Scale Math, Pinned Prototype &amp; 3D-Print Plan</h1>
+      <span class="school">S.K.H. Bishop Baker Secondary School</span>
+    </div>
+    <div class="hdr-meta">
+      <div><strong>Group #:</strong> _______ &nbsp; <strong>Class:</strong> 2____</div>
+      <div><strong>Space:</strong> &nbsp;<span class="chk"></span><strong>Entrance (1:50)</strong> &nbsp; <span class="chk"></span><strong>Classroom (1:25)</strong></div>
+      <div><strong>Members:</strong> _______________________________________</div>
+    </div>
+  </header>
+
+  <!-- DUAL-SCALE ANCHOR -->
+  <section class="anchor-strip" aria-label="Dual-Scale Anchor">
+    <div class="anchor-box ent">
+      <div>
+        <div class="ratio">🏛️ School Entrance · 1 : 50</div>
+        <div class="sub">1 layer 5 mm foam = 0.25 m real (4 strips ≈ 7 steps)</div>
+      </div>
+      <div class="eq">1 m = 2.0 cm</div>
+    </div>
+    <div class="anchor-box cls">
+      <div>
+        <div class="ratio">🪑 Classroom · 1 : 25</div>
+        <div class="sub">3D desk = 2.4 cm (real 60 cm) · 5 mm = 0.125 m</div>
+      </div>
+      <div class="eq">1 m = 4.0 cm</div>
+    </div>
+  </section>
+
+  <!-- 1. MATH LOCK-IN TABLE -->
+  <section>
+    <div class="sec-title">
+      <span>1. Math Lock-In Table — Measure on iPad 3D Ruler &amp; Convert to Foam-Board Length</span>
+      <span class="time-tag">Stage 2 · 5–12 min</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:34%;">Part / Building Feature</th>
+          <th style="width:17%;" class="center">Real Size (m)</th>
+          <th style="width:15%;" class="center">Scale Ratio</th>
+          <th style="width:20%;" class="center">Foam-Board Size (cm)</th>
+          <th style="width:14%;" class="center">5 mm Layers</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="row-h">
+          <td><strong>1.</strong> Footprint Width (front / wall length)</td>
+          <td class="center">_________ m</td>
+          <td class="center mono">1 : _____</td>
+          <td class="center"><strong>_________ cm</strong></td>
+          <td class="center">—</td>
+        </tr>
+        <tr class="row-h">
+          <td><strong>2.</strong> Footprint Depth (front-to-back)</td>
+          <td class="center">_________ m</td>
+          <td class="center mono">1 : _____</td>
+          <td class="center"><strong>_________ cm</strong></td>
+          <td class="center">—</td>
+        </tr>
+        <tr class="row-h">
+          <td><strong>3.</strong> Main Wall / Canopy Height</td>
+          <td class="center">_________ m</td>
+          <td class="center mono">1 : _____</td>
+          <td class="center"><strong>_________ cm</strong></td>
+          <td class="center">_____ × 5 mm</td>
+        </tr>
+        <tr class="row-h">
+          <td><strong>4.</strong> 7 Steps Total Rise / Door Width</td>
+          <td class="center">_________ m</td>
+          <td class="center mono">1 : _____</td>
+          <td class="center"><strong>_________ cm</strong></td>
+          <td class="center">_____ × 5 mm</td>
+        </tr>
+        <tr class="row-h">
+          <td><strong>5.</strong> Dream Upgrade: _____________________</td>
+          <td class="center">_________ m</td>
+          <td class="center mono">1 : _____</td>
+          <td class="center"><strong>_________ cm</strong></td>
+          <td class="center">_____ × 5 mm</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 2. FLOOR FOOTPRINT & DREAM UPGRADE SKETCH BOX -->
+  <section>
+    <div class="sec-title">
+      <span>2. Floor Footprint &amp; "Dream Upgrade" Sketch Box (Draft Before Pin-Stacking!)</span>
+      <span class="time-tag">Stages 2–3 · 5–24 min</span>
+    </div>
+    <div class="sketch-wrap">
+      <div class="grid-canvas">
+        <span class="grid-badge">Top-Down Plan · 1 small box = 5 mm · 1 bold box = 2 cm</span>
+        <div class="grid-legend">
+          <span><strong>Solid (━━━):</strong> Existing Walls / Steps</span>
+          <span><strong>Dashed (╌╌╌):</strong> 1 Dream Upgrade</span>
+          <span>Label lengths in <strong>cm</strong>!</span>
+        </div>
+      </div>
+      <div class="upgrade-panel">
+        <div>
+          <h3>✨ Our 1 "Dream Upgrade"</h3>
+          <div style="font-size:7.6pt; color:#475569; margin-bottom:2px;">Upgrade name &amp; location:</div>
+          <div class="write-line"></div>
+          <div style="font-size:7.6pt; color:#475569; margin-bottom:2px;">How it improves our campus:</div>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+          <div style="font-size:7.6pt; color:#475569; margin-bottom:2px;">Target foam-board size (cm):</div>
+          <div class="write-line"></div>
+        </div>
+        <div class="pin-rule">
+          <strong>📌 Rapid Pin-Stacking Rules (12–24 min):</strong><br>
+          • <strong>Map pins ONLY — ZERO glue today!</strong><br>
+          • Check 5 mm foam wall thickness at corners.<br>
+          • Place your <strong>3D-printed benchmark</strong> next to your walls to sanity-check scale!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 & 4. HOLIDAY SAVE-STATE CHECKLIST + JANUARY 3D-PRINT WISHLIST -->
+  <section class="bottom-split">
+    <!-- Left: Holiday Save-State Checklist -->
+    <div class="card-box">
+      <div class="sec-title">
+        <span>3. Holiday Save-State Checklist</span>
+        <span class="time-tag">24–30 min</span>
+      </div>
+      <div class="check-list">
+        <div class="check-item">
+          <div class="big-chk"></div>
+          <div>
+            <strong>Photo 1: Bird's-Eye View</strong>
+            <span>Shoot straight down from above so every pinned wall &amp; footprint gap is visible.</span>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="big-chk"></div>
+          <div>
+            <strong>Photo 2: Eye-Level + 3D Benchmark</strong>
+            <span>Place the 3D-printed desk (1:25) or canopy sign (1:50) beside your foam walls.</span>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="big-chk"></div>
+          <div>
+            <strong>Photo 3: Completed Math Table</strong>
+            <span>Clear photo of Section 1 &amp; Sketch above — zero numbers lost over the holiday!</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: January 3D-Print Wishlist -->
+    <div class="card-box">
+      <div class="sec-title">
+        <span>4. January 3D-Print Wishlist (Exit Ticket)</span>
+        <span class="time-tag">In Millimeters (mm)</span>
+      </div>
+      <table class="wishlist-tbl" style="flex:1;">
+        <thead>
+          <tr>
+            <th style="width:24%;">Slot</th>
+            <th style="width:44%;">Part to Design in Tinkercad</th>
+            <th style="width:32%;" class="center">Target Size (mm)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Realistic Detail</strong><span class="sub-prompt">Real campus item</span></td>
+            <td>Name: ________________________<br><span class="sub-prompt">e.g. canopy lettering, railing, desk, plaque</span></td>
+            <td class="center mono" style="line-height:1.7;">L: _____ mm<br>W: _____ mm<br>H: _____ mm</td>
+          </tr>
+          <tr>
+            <td><strong>2. Creative Upgrade</strong><span class="sub-prompt">Your redesign feature</span></td>
+            <td>Name: ________________________<br><span class="sub-prompt">e.g. rain arch, ramp rail, solar bench</span></td>
+            <td class="center mono" style="line-height:1.7;">L: _____ mm<br>W: _____ mm<br>H: _____ mm</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer-bar">
+    <span>Hybrid Maker Rule: <strong>Foam Board = Big Structure</strong> · <strong>3D Printer = Fine Details</strong></span>
+    <span>Teacher Check: &nbsp;<span class="chk"></span>Math Locked &nbsp;<span class="chk"></span>3 Photos Saved &nbsp;Init: _______</span>
+  </footer>
+</main>
+
+</body>
+</html>
